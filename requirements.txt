@@ -1,0 +1,6 @@
+# Minimal deps for data prep and verification (stdlib only for prepare_data, verify_lean4).
+# For run_llms.py (GPT, Gemini, Claude):
+#   pip install openai google-generativeai anthropic python-dotenv
+# For run_llms.py computational + computational_transformed (LIMO-style \\boxed{} + vendored scripts/limo_style_grader):
+#   pip install regex sympy latex2sympy2 antlr4-python3-runtime word2number
+# For run_provers.py: install per-model (vllm, transformers, torch, etc.) as in each repo's README.
