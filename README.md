@@ -206,3 +206,5 @@ If you use this benchmark, please cite the paper:
 > MathAdv: A Diagnostic Benchmark for Advanced Formal Mathematical Reasoning
 
 The BibTeX entry will be updated here when the final paper metadata is available.
+
+The `experiments/llm-junk-theorems/` directory contains the junk-theorem study. `run_experiment.py` queries each configured model about whether the Lean snippets compile and what they mean, while `summarize.py` converts the raw responses into the included tables, CSV data, and transcripts.
