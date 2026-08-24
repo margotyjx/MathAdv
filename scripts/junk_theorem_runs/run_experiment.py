@@ -6,16 +6,16 @@ snippet (does it compile? / what does it mean?), N samples per condition.
 Each (model, theorem, question, sample) condition is one fresh, stateless
 chat-completions call.
 
-Results are appended as JSON Lines to results/raw/<provider>__<model>.jsonl.
+Results are appended as JSON Lines under scripts/junk_theorem_runs/results/raw/.
 The runner is resumable: conditions that already have a successful record are
 skipped, so it is safe to re-run after interruptions, rate limits, or to
 retry failed calls.
 
 Usage:
-  python run_experiment.py --smoke-test          # 1 tiny call per model to validate keys/ids
-  python run_experiment.py --dry-run             # print the run matrix, no API calls
-  python run_experiment.py                       # full run (default 3 samples/condition)
-  python run_experiment.py --models gpt-4o --theorems 1 10.5 --samples 1
+  python scripts/junk_theorem_runs/run_experiment.py --smoke-test
+  python scripts/junk_theorem_runs/run_experiment.py --dry-run
+  python scripts/junk_theorem_runs/run_experiment.py
+  python scripts/junk_theorem_runs/run_experiment.py --models gpt-4o --theorems 1 10.5 --samples 1
 """
 
 import argparse
@@ -29,6 +29,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+DATA_DIR = ROOT / "data"
 RAW_DIR = ROOT / "results" / "raw"
 
 REQUEST_TIMEOUT_S = 900  # reasoning models can think for minutes
@@ -46,7 +47,7 @@ def load_env():
     try:
         from dotenv import load_dotenv
     except ImportError:
-        sys.exit("Missing dependency. Run: pip install -r requirements.txt")
+        sys.exit("Missing dependency. Run: pip install -r scripts/junk_theorem_runs/requirements.txt")
     load_dotenv(ROOT / ".env")
 
 
@@ -67,7 +68,7 @@ def build_conditions(args, models, theorems, prompts):
         for thm in theorems:
             if args.theorems and thm["id"] not in args.theorems:
                 continue
-            code = (ROOT / "theorems" / thm["file"]).read_text(encoding="utf-8")
+            code = (DATA_DIR / thm["file"]).read_text(encoding="utf-8")
             for question_id, template in prompts["questions"].items():
                 if args.questions and question_id not in args.questions:
                     continue
@@ -206,7 +207,7 @@ def main():
 
     models_cfg = load_json("models.json")
     prompts = load_json("prompts.json")
-    theorems = load_json("theorems/manifest.json")["theorems"]
+    theorems = json.loads((DATA_DIR / "manifest.json").read_text(encoding="utf-8"))["theorems"]
     models = models_cfg["models"]
 
     if args.smoke_test:
@@ -238,7 +239,7 @@ def main():
         return
 
     if not pending:
-        print("Nothing to do. Run summarize.py to build the report.")
+        print("Nothing to do. Run summarize_results.py to build the report.")
         return
 
     load_env()
@@ -267,7 +268,7 @@ def main():
     print(f"\nDone: {ok} ok, {err} errors.")
     if err:
         print("Re-run the same command to retry failed conditions (successes are skipped).")
-    print("Next: python summarize.py")
+    print("Next: python scripts/junk_theorem_runs/summarize_results.py")
 
 
 if __name__ == "__main__":

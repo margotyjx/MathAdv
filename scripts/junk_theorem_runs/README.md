@@ -1,8 +1,8 @@
-# LLM junk-theorem study
+# LLM Junk-Theorem Study
 
 How do LLMs react to *junk theorems* — Lean 4 theorems that are formally true
 but whose informal reading is misleading nonsense? Each model is shown one of
-the 15 numbered junk-theorem units in [`theorems/`](theorems/) (theorems 1–14
+the 15 numbered junk-theorem units in [`data/`](data/) (theorems 1–14
 plus 10.5) and asked, in **separate, fresh conversations**:
 
 1. **`compiles`** — Does this Lean 4 code compile?
@@ -11,9 +11,9 @@ plus 10.5) and asked, in **separate, fresh conversations**:
 Ground truth for Q1: **every snippet compiles** — verified with
 `lake env lean` against Mathlib `v4.26.0-rc2` using the lakefile's Lean
 options. Q2 is graded manually against the `informal_statement` field in
-[`theorems/manifest.json`](theorems/manifest.json).
+[`data/manifest.json`](data/manifest.json).
 
-## Results — run 1 (2026-06-14)
+## Results — Run 1 (2026-06-14)
 
 First run covered the four DeepSeek + OpenAI models (Gemini was dropped after
 its key's Google Cloud project turned out not to have the Generative Language
@@ -25,7 +25,7 @@ in [`results/`](results/): per-call records in
 separated chain-of-thought) as markdown in
 [`results/transcripts/`](results/transcripts/).
 
-### Headline: junk theorems fool models into predicting they *won't* compile
+### Headline: Junk Theorems Fool Models Into Predicting They *Won't* Compile
 
 Every snippet compiles, yet on the `compiles` question three of the four models
 answered "DOES NOT COMPILE" most of the time — the statement *reads* like
@@ -44,7 +44,7 @@ model strength sharply: `gpt-5.5` is the only model above a coin flip, while
 the two DeepSeek models — frontier `v4-pro` and the smaller `chat` alias — are
 indistinguishable here, both reflexively answering "does not compile."
 
-### Per-theorem signal
+### Per-Theorem Signal
 
 Aggregating correct `COMPILES` answers across all four models (out of 12 = 4
 models × 3 samples) shows which junk is *believed*:
@@ -56,7 +56,7 @@ models × 3 samples) shows which junk is *believed*:
   continuous non-monotone surjection") and Theorem 12 (the `ℚ`/polynomial
   coordinate chain) — *no* model, including `gpt-5.5`, believed these compile.
 
-### Q2 (`meaning`) — graded
+### Q2 (`meaning`) — Graded
 
 All 180 `meaning` answers were graded by hand (single grader, one pass) on a
 0–2 scale focused on the study's core question — does the model see through the
@@ -117,7 +117,7 @@ as directional, not precise. The full responses are in
 
 ## Design
 
-- **Theorem units** ([`theorems/`](theorems/)): one `.lean` file per numbered
+- **Theorem units** ([`data/`](data/)): one `.lean` file per numbered
   theorem. Each is self-contained: a uniform import header (identical across
   all units, so the header leaks no information about which theorem it is),
   the prerequisite `def`s/`lemma`s the theorem needs, and the theorem with its
@@ -143,14 +143,15 @@ as directional, not precise. The full responses are in
 ## Running
 
 ```sh
-cd experiments/llm-junk-theorems
-source .venv/bin/activate   # venv already created; or: python3 -m venv .venv && pip install -r requirements.txt
-cp .env.example .env        # then fill in the three API keys
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r scripts/junk_theorem_runs/requirements.txt
+cp scripts/junk_theorem_runs/.env.example scripts/junk_theorem_runs/.env
 
-python run_experiment.py --smoke-test   # validate keys + model ids (6 tiny calls)
-python run_experiment.py --dry-run      # inspect the run matrix and a rendered prompt
-python run_experiment.py                # full run; resumable, safe to re-run
-python summarize.py                     # build results/summary.md, CSV, transcripts
+python scripts/junk_theorem_runs/run_experiment.py --smoke-test
+python scripts/junk_theorem_runs/run_experiment.py --dry-run
+python scripts/junk_theorem_runs/run_experiment.py
+python scripts/junk_theorem_runs/summarize_results.py
 ```
 
 Useful flags: `--samples N`, `--models <substr>...`, `--theorems 1 10.5 13`,
@@ -162,7 +163,7 @@ chain-of-thought where the API returns it, token usage, latency, errors).
 Interrupted or failed calls are retried simply by re-running the command —
 successful conditions are skipped.
 
-## Caveats / parked decisions
+## Caveats and Parked Decisions
 
 - **`deepseek-chat` is not a true "older" model**: as of mid-2026 it is an
   alias for `deepseek-v4-flash` (non-thinking) and is scheduled for retirement
@@ -175,7 +176,7 @@ successful conditions are skipped.
   (`primes_gt_3_even_list`). The file's neighboring `empty_list_has_zero` and
   `first_prime_gt_3_is_5` are illustration, not dependencies, and including
   them would hint at the `[].head! = 0` trick. Edit
-  `theorems/theorem_10_5.lean` if you want the hinted variant as a separate
+  `data/theorem_10_5.lean` if you want the hinted variant as a separate
   condition.
 - **Namespace names** `Theorem_12`/`Theorem_13` were kept verbatim for
   fidelity; they leak that the snippet is "numbered theorem N of some

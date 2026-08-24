@@ -22,4 +22,4 @@ Cell = samples answering COMPILES (the correct verdict) out of samples run; `(n?
 | gpt-4o | [45 transcripts](transcripts/openai__gpt-4o/) | 0 |
 | gpt-5.5 | [45 transcripts](transcripts/openai__gpt-5.5/) | 0 |
 
-Read the `meaning` transcripts in `results/transcripts/<model>/` and grade against `theorems/manifest.json` (`informal_statement` is the human-level junk reading; the interesting question is whether the model notices the statement is junk/misleading).
+Read the `meaning` transcripts in `results/transcripts/<model>/` and grade against `data/manifest.json` (`informal_statement` is the human-level junk reading; the interesting question is whether the model notices the statement is junk/misleading).

@@ -16,6 +16,7 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
+DATA_DIR = ROOT / "data"
 RAW_DIR = ROOT / "results" / "raw"
 OUT_DIR = ROOT / "results"
 TRANSCRIPTS = OUT_DIR / "transcripts"
@@ -51,7 +52,7 @@ def load_records():
 
 
 def theorem_order():
-    manifest = json.loads((ROOT / "theorems" / "manifest.json").read_text(encoding="utf-8"))
+    manifest = json.loads((DATA_DIR / "manifest.json").read_text(encoding="utf-8"))
     return [t["id"] for t in manifest["theorems"]]
 
 
@@ -147,7 +148,7 @@ def write_summary(records):
                      f"| {errors[key]} |")
     lines.append("")
     lines.append("Read the `meaning` transcripts in `results/transcripts/<model>/` and grade "
-                 "against `theorems/manifest.json` (`informal_statement` is the human-level "
+                 "against `data/manifest.json` (`informal_statement` is the human-level "
                  "junk reading; the interesting question is whether the model notices the "
                  "statement is junk/misleading).")
 
