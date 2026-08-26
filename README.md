@@ -21,6 +21,11 @@ MathAdv is a benchmark for evaluating advanced mathematical reasoning in both na
 │   ├── nl_qa_runs/
 │   ├── nl_equivalence_runs/
 │   ├── computational_pass5_runs/
+│   ├── junk_theorem_runs/
+│   │   ├── data/
+│   │   ├── results/
+│   │   ├── run_experiment.py
+│   │   └── summarize_results.py
 │   └── models/
 │       ├── openai/
 │       ├── gemini/
@@ -41,6 +46,7 @@ The main public artifacts are:
 - `scripts/run_provers.py`: local formal-prover evaluation runner.
 - `scripts/verify_lean4.py`: Lean 4 verifier based on `lake exe repl`.
 - `scripts/summarize_results.py`: summary utility for prover-style `results.jsonl` files.
+- `scripts/junk_theorem_runs/`: LLM junk-theorem experiment, Lean fixtures, and published results.
 - `scripts/models/`: model-family wrappers and reproducibility commands.
 
 ## Setup
@@ -54,6 +60,8 @@ pip install --upgrade pip
 pip install openai google-generativeai anthropic python-dotenv
 pip install regex sympy latex2sympy2 antlr4-python3-runtime word2number
 ```
+
+The junk-theorem study has a smaller dependency set that can be installed separately with `pip install -r scripts/junk_theorem_runs/requirements.txt`.
 
 For formal Lean 4 verification, install Lean/Lake and provide a Mathlib workspace with `lake exe repl` available. The scripts use these environment variables when set:
 
@@ -121,6 +129,22 @@ python scripts/run_llms.py \
   --limit 5
 ```
 
+### Junk-Theorem Study
+
+`scripts/junk_theorem_runs/run_experiment.py` evaluates whether models can recognize and explain 15 Lean 4 junk theorems: formally valid statements whose surface readings are misleading. Each model receives the compile and meaning questions in separate, stateless conversations. The Lean units and grading manifest are in `scripts/junk_theorem_runs/data/`; model and prompt definitions are in `models.json` and `prompts.json`.
+
+Copy the environment template and add the required API keys before making model calls:
+
+```bash
+cp scripts/junk_theorem_runs/.env.example scripts/junk_theorem_runs/.env
+python scripts/junk_theorem_runs/run_experiment.py --smoke-test
+python scripts/junk_theorem_runs/run_experiment.py --dry-run
+python scripts/junk_theorem_runs/run_experiment.py
+python scripts/junk_theorem_runs/summarize_results.py
+```
+
+The runner is resumable and supports `--samples`, `--models`, `--theorems`, `--questions`, and `--workers` filters. See `scripts/junk_theorem_runs/README.md` for the study design and reported findings.
+
 ### Local Prover Models
 
 `scripts/run_provers.py` reads `data_4_9/prover_problems.jsonl`, runs a local prover model, extracts Lean code, verifies it, and writes prover-style results.
@@ -167,7 +191,7 @@ Multiple categories can be passed by repeating `--category` or using comma-separ
 
 ## Results
 
-By default, outputs are written under `results/`.
+By default, the main benchmark runners write outputs under `results/`.
 
 For `run_llms.py`, results are organized as:
 
@@ -189,6 +213,19 @@ results/<model_name>/
 ├── raw_outputs/
 └── extracted_for_verification/
 ```
+
+The checked-in junk-theorem run is stored with its workflow:
+
+```text
+scripts/junk_theorem_runs/results/
+├── raw/
+├── transcripts/
+├── all_results.csv
+├── meaning_grades.csv
+└── summary.md
+```
+
+This published run contains 360 successful responses from four OpenAI and DeepSeek models. `summary.md` reports compile-verdict accuracy, `meaning_grades.csv` contains the manual 0–2 comprehension grades, and `transcripts/` preserves the responses used for grading.
 
 Summarize prover-style results with:
 
