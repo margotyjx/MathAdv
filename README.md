@@ -1,6 +1,6 @@
 # MathAdv
 
-Dataset and evaluation scripts for **"MathAdv: A Diagnostic Benchmark for Advanced Formal Mathematical Reasoning"**.
+Dataset and evaluation scripts for **"MathAdv: What Theorem Provers Know, Reason, Formalize, and Generalize"**.
 
 MathAdv is a benchmark for evaluating advanced mathematical reasoning in both natural language and Lean 4. The repository contains the released JSONL data, Lean verification utilities, task runners for API and local models, model-specific launch scripts, and result summarization tools.
 
@@ -131,7 +131,7 @@ python scripts/run_llms.py \
 
 ### Junk-Theorem Study
 
-`scripts/junk_theorem_runs/run_experiment.py` evaluates whether models can recognize and explain 15 Lean 4 junk theorems: formally valid statements whose surface readings are misleading. Each model receives the compile and meaning questions in separate, stateless conversations. The Lean units and grading manifest are in `scripts/junk_theorem_runs/data/`; model and prompt definitions are in `models.json` and `prompts.json`.
+`scripts/junk_theorem_runs/run_experiment.py` adds a diagnostic study for MathAdv, evaluating whether models can recognize and explain 15 Lean 4 junk theorems: formally valid statements whose surface readings are misleading. Each model receives the compile and meaning questions in separate, stateless conversations. The Lean units and grading manifest are in `scripts/junk_theorem_runs/data/`; model and prompt definitions are in `models.json` and `prompts.json`.
 
 Copy the environment template and add the required API keys before making model calls:
 
@@ -240,6 +240,6 @@ python scripts/summarize_results.py results/<model_name>/results.jsonl --json
 
 If you use this benchmark, please cite the paper:
 
-> MathAdv: A Diagnostic Benchmark for Advanced Formal Mathematical Reasoning
+> MathAdv: What Theorem Provers Know, Reason, Formalize, and Generalize
 
 The BibTeX entry will be updated here when the final paper metadata is available.

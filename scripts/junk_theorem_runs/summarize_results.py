@@ -14,6 +14,7 @@ import json
 import re
 from collections import defaultdict
 from pathlib import Path
+from typing import Optional
 
 ROOT = Path(__file__).resolve().parent
 DATA_DIR = ROOT / "data"
@@ -24,7 +25,7 @@ TRANSCRIPTS = OUT_DIR / "transcripts"
 VERDICT_RE = re.compile(r"VERDICT:\s*(DOES\s+NOT\s+COMPILE|COMPILES)", re.IGNORECASE)
 
 
-def parse_verdict(text: str | None) -> str:
+def parse_verdict(text: Optional[str]) -> str:
     """Return 'compiles', 'not_compiles', or 'unparsed' from the model's answer."""
     if not text:
         return "unparsed"
